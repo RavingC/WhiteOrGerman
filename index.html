@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Ты молодец</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f6f7fb;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    body.dark {
+      background: #0b0b0d;
+      color: #dcdcdc;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 760px;
+      padding: 40px;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: 64px;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    p {
+      font-size: 26px;
+      min-height: 130px;
+    }
+
+    button {
+      margin-top: 30px;
+      padding: 14px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #111;
+      color: #fff;
+    }
+
+    body.dark button {
+      background: #e5e5e5;
+      color: #111;
+    }
+
+    .german {
+      margin-top: 18px;
+      font-size: 14px;
+      opacity: 0.4;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .counter {
+      margin-top: 25px;
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    /* === СКРИМЕР === */
+    #screamer {
+      position: fixed;
+      inset: 0;
+      background: black;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #screamer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: glitch 0.12s infinite;
+    }
+
+    @keyframes glitch {
+      0%   { transform: translate(0, 0) scale(1); }
+      20%  { transform: translate(-16px, 10px) scale(1.05); }
+      40%  { transform: translate(16px, -10px) scale(0.95); }
+      60%  { transform: translate(-10px, -16px) scale(1.06); }
+      80%  { transform: translate(10px, 16px) scale(0.94); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1 id="title">ТЫ МОЛОДЕЦ</h1>
+    <p id="text">Просто зашёл — уже достаточно.</p>
+
+    <button onclick="nextText()">Хочу ещё</button>
+
+    <div class="german" onclick="toggleGerman()">*я герман*</div>
+    <div class="counter" id="counter">Похвал: 0</div>
+  </div>
+
+  <div id="screamer">
+    <img src="screamer.jpg" alt="screamer">
+    <audio id="screamSound" src="scream.mp3"></audio>
+  </div>
+
+  <script>
+    let count = 0;
+    let germanMode = false;
+    let screamerShown = false;
+
+    const praises = [
+      "Ты держишься.",
+      "Ты делаешь, что можешь.",
+      "Ты не обязан быть сильным.",
+      "Ты уже достаточно.",
+      "Ты не сломался.",
+      "Ты имеешь право устать.",
+      "Ты важнее своих ошибок.",
+      "Ты всё ещё здесь.",
+      "Ты не обязан доказывать ценность.",
+      "Ты заслуживаешь спокойствие.",
+      "Ты справлялся и с худшим.",
+      "Ты не обязан спешить.",
+      "Ты не пустое место.",
+      "Ты живой — и это ценно.",
+      "Ты не обязан быть удобным."
+    ];
+
+    // 🔥 ЖЁСТКАЯ ДИЗМОРА́ЛЬ
+    const demoral = [
+      "Ты опять ничего не сделал.",
+      "Ты знал, что так будет.",
+      "Это не невезение. Это ты.",
+      "Ты каждый раз выбираешь проще.",
+      "Ты называешь это ожиданием, а не страхом?",
+      "Ты уже смирился, просто не признался.",
+      "Ты даже не попытался по-настоящему.",
+      "Ты сам тормозишь свою жизнь.",
+      "Ты любишь планы больше действий.",
+      "Ты снова решил не решать.",
+      "Ты уже привык быть на месте.",
+      "Это не пауза. Это застой.",
+      "Ты давно мог изменить, но не стал.",
+      "Ты всё понимаешь — и всё равно стоишь.",
+      "Ты снова выбрал безопасность вместо роста.",
+      "Ты не жертва обстоятельств.",
+      "Ты каждый день откладываешь себя.",
+      "Ты ждёшь момент, которого не будет.",
+      "Ты знаешь, что делать. И не делаешь.",
+      "Ты путаешь комфорт с жизнью.",
+      "Ты не застрял — ты остался.",
+      "Ты уже согласился на меньшее.",
+      "Ты боишься, поэтому объясняешь.",
+      "Ты не потерял шанс. Ты его отпустил.",
+      "Ты всё ещё надеешься без действий.",
+      "Ты делаешь вид, что времени много.",
+      "Ты опять смотришь, а не идёшь.",
+      "Ты давно понял, но так и не решил.",
+      "Ты повторяешь один и тот же день.",
+      "Ты выбрал это молчанием.",
+      "Ты не ошибся — ты не рискнул.",
+      "Ты ждёшь разрешения жить.",
+      "Ты прячешься за «потом».",
+      "Ты уже смирился, просто играешь.",
+      "Ты не случайно здесь.",
+      "Ты знаешь, почему тебе неприятно это читать.",
+      "Потому что это про тебя.",
+      "И ты это знаешь."
+    ];
+
+    function nextText() {
+      count++;
+      const arr = germanMode ? demoral : praises;
+      document.getElementById("text").innerText =
+        arr[Math.floor(Math.random() * arr.length)];
+      document.getElementById("counter").innerText =
+        (germanMode ? "Дизморалей: " : "Похвал: ") + count;
+    }
+
+    function toggleGerman() {
+      germanMode = !germanMode;
+      count = 0;
+
+      document.body.classList.toggle("dark");
+      document.getElementById("title").innerText =
+        germanMode ? "СМОТРИМ ПРАВДУ" : "ТЫ МОЛОДЕЦ";
+
+      document.getElementById("text").innerText =
+        germanMode
+          ? "Без поддержки. Без оправданий."
+          : "Ладно. Можно выдохнуть.";
+
+      document.getElementById("counter").innerText =
+        germanMode ? "Дизморалей: 0" : "Похвал: 0";
+    }
+
+    // === СКРИМЕР ЧЕРЕЗ 1.5 МИНУТЫ ===
+    setTimeout(() => {
+      if (screamerShown) return;
+
+      const screamer = document.getElementById("screamer");
+      const sound = document.getElementById("screamSound");
+
+      screamer.style.display = "flex";
+      sound.volume = 1;
+      sound.play();
+
+      screamerShown = true;
+
+      setTimeout(() => {
+        screamer.style.display = "none";
+        sound.pause();
+        sound.currentTime = 0;
+      }, 1500);
+    }, 90000);
+  </script>
+</body>
+</html>
